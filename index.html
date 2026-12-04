@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="תיק ניווט: מנ"צ למפה ולמסלול. המרת UTM ורשת ישראל, תיקיות ניווט, גוגל מפות וגוגל ארת.">
+<title>תיק ניווט</title>
+<meta name="theme-color" content="#2c3820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תיק ניווט">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="תיק ניווט">
+<meta property="og:title" content="תיק ניווט – מנ&quot;צ למסלול, בלחיצה אחת">
+<meta property="og:description" content="ממירים נ&quot;צ (UTM 6+6 או רשת ישראל) לגוגל מפות, גוגל ארת ומפה טופוגרפית. תיקיות ניווט, סקיצה עם אזימוטים, ומתכנן מסלול עם חתך גובה.">
+<meta property="og:url" content="https://rachelmainhart-byte.github.io/tik-nivut/">
+<meta property="og:image" content="https://rachelmainhart-byte.github.io/tik-nivut/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: שקט, מעשי, מהיר ביד אחת בשטח
+   IDEA: תיק ניווט — כל ניווט הוא תיקייה עם נקודות, כמו כרטיס ניווט מקופל
+   PICTURE: סקיצת מסלול עם קווי גובה, מספרי נקודות, מרחקים ואזימוטים
+   COLOUR and TYPE: חאקי-חול של מפה, דיו כהה, כתום סימון; Heebo
+   LAYOUT: עמודה אחת; בית = ניווטים + המרה מהירה; תיקייה = הוספה, סקיצה, נקודות, פעולות */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe6d2,#1d1b16);--card:light-dark(#fbf7ee,#2a2720);--ink:light-dark(#22201a,#f1ead9);
+--mute:light-dark(#6d6656,#b5ac98);--line:light-dark(#d8ccb0,#433e33);--acc:#e8590c;--acc2:light-dark(#3b4a2a,#c9d6a8);
+--contour:light-dark(#c9b890,#4a4436)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:32px;line-height:1.05;margin:4px 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:26px 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+label small{font-weight:400;color:var(--mute)}
+input{width:100%;font:500 16px Heebo,sans-serif;padding:11px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input.num{font:700 22px/1.2 Heebo,monospace;letter-spacing:.04em;direction:ltr;text-align:center}
+input:focus{outline:none;border-color:var(--acc)}
+input.bad{border-color:#d6336c}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;width:100%;border:0;border-radius:12px;
+font:700 17px Heebo,sans-serif;cursor:pointer;text-decoration:none;padding:10px 14px;color:inherit;text-align:center}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);color:#fff}
+.maps{background:#1a73e8;color:#fff}
+.earth{background:#0f9d58;color:#fff}
+.topo{background:#8a6d3b;color:#fff}
+.ghost{background:transparent;border:2px solid var(--line);font-size:15px;min-height:46px}
+.mt{margin-top:12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.msg{min-height:20px;margin:8px 0 0;color:#d6336c;font-weight:500;font-size:15px}
+.msg.ok{color:var(--acc2)}
+/* home */
+#navs{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+#navs li button{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);
+border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
+.fold{flex:none;width:40px;height:32px}
+.nv b{display:block;font-size:18px}.nv span{color:var(--mute);font-size:14px}
+.newnav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:12px}
+.newnav .btn{width:auto;padding-inline:20px}
+.empty{color:var(--mute);font-size:15px;padding:6px 2px}
+/* quick result */
+#qres{display:none;margin-top:12px}
+.ll{direction:ltr;text-align:center;font:800 clamp(20px,6.5vw,28px)/1.2 Heebo,monospace;margin:4px 0 12px;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.three .btn{font-size:15px;min-height:46px;padding:8px}
+/* nav view */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{flex:none;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+#navName{font:800 24px Heebo,sans-serif;border-color:transparent;background:transparent;padding:6px 8px}
+#navName:focus{border-color:var(--acc);background:var(--card)}
+.fig{position:relative;height:clamp(240px,62vw,340px);border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#pts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#pts li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.ph{display:flex;align-items:center;gap:10px}
+.no{flex:none;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.pn{flex:1}.pn b{display:block;font-size:17px}
+.pn small{display:block;color:var(--mute);direction:ltr;text-align:right;font-size:13px}
+.ic{flex:none;min-width:40px;min-height:40px;border:0;background:none;color:var(--mute);font-size:18px;cursor:pointer;border-radius:10px}
+.ic:disabled{opacity:.3}
+.links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.sat{background:#4b3f72;color:#fff}
+.pn input{font-weight:700;font-size:17px;padding:6px 8px}
+.co{margin:6px 0 0;color:var(--mute);direction:ltr;text-align:right;font-size:13px}
+@media(max-width:440px){.links,.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.links a{display:flex;align-items:center;justify-content:center;min-height:42px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;color:#fff}
+.leg{margin:6px 0 0;padding:6px 10px;border-inline-start:3px solid var(--acc);color:var(--mute);font-size:14px}
+.leg b{color:var(--ink)}
+.acts{display:grid;gap:10px}
+.note{font-size:13px;color:var(--mute);margin-top:24px;line-height:1.6}
+.danger{color:#d6336c;border-color:#d6336c55}
+[hidden]{display:none!important}
+#inst{display:flex;align-items:center;gap:12px;margin-top:12px}
+#inst img{flex:none;width:52px;height:52px;border-radius:12px}
+#inst div{flex:1}#inst b{display:block}#inst span{color:var(--mute);font-size:14px}
+#inst .btn{width:auto;min-height:44px;padding-inline:16px}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============ HOME ============ -->
+<section id="home">
+  <h1>תיק ניווט</h1>
+  <p class="sub">כל ניווט הוא תיקייה עם הנקודות שלו. מזינים נ"צ (UTM 6+6, בלי ה-3), ומציגים את כולן בגוגל מפות, בגוגל ארת או במפה טופוגרפית.</p>
+  <a class="btn topo" href="https://rachelmainhart-byte.github.io/nav-planner/" target="_blank" rel="noopener">מתכנן מסלול: ציור מסלול על מפה טופוגרפית</a>
+  <div class="card" id="inst" hidden><img src="icon-192.png" alt=""><div><b>התקנה כאפליקציה</b><span id="instTxt">אייקון במסך הבית, נפתח במסך מלא, עובד גם בלי קליטה.</span></div><button class="btn go" id="instBtn" type="button">התקן</button></div>
+
+  <h2>הניווטים שלי</h2>
+  <ul id="navs"></ul>
+  <form id="newNav" class="newnav">
+    <input id="newName" placeholder="שם הניווט, למשל: ניווט לילה 3" maxlength="60" aria-label="שם ניווט חדש">
+    <button class="btn go" type="submit">+ ניווט חדש</button>
+  </form>
+
+  <h2>המרה מהירה של נקודה אחת</h2>
+  <form id="qf" class="card" autocomplete="off">
+    <div class="row">
+      <div><label for="qx">מזרח <small>(X)</small></label><input class="num" id="qx" inputmode="numeric" placeholder="671151"></div>
+      <div><label for="qy">צפון <small>(Y)</small></label><input class="num" id="qy" inputmode="numeric" placeholder="465344"></div>
+    </div>
+    <button class="btn go mt" type="submit">המר</button>
+    <p class="msg" id="qmsg" role="alert"></p>
+    <div id="qres">
+      <div class="ll" id="qll"></div>
+      <div class="three">
+        <a class="btn maps" id="qgm" target="_blank" rel="noopener">גוגל מפות</a>
+        <a class="btn earth" id="qge" target="_blank" rel="noopener">גוגל ארת</a>
+        <a class="btn topo" id="qtp" target="_blank" rel="noopener">טופוגרפית</a>
+        <a class="btn sat" id="qst" target="_blank" rel="noopener">לוויין + גובה</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="grid2 mt">
+    <button class="btn ghost" id="bk" type="button">גיבוי לקובץ</button>
+    <label class="btn ghost" style="margin:0">שחזור מגיבוי<input type="file" id="rs" accept=".json,application/json" hidden></label>
+  </div>
+  <p class="msg" id="bmsg"></p>
+  <p class="note">הנקודות נשמרות בדפדפן של הטלפון הזה. כדאי לשמור מדי פעם "גיבוי לקובץ", כי דפדפנים מוחקים לפעמים נתונים של אתרים.
+  ההמרה נעשית בטלפון עצמו ודיוקה מטרים בודדים. האפליקציה מזהה לבד UTM אזור 36 (צפון עם ה-3 או בלי) או רשת ישראל, ומתקנת אם מזרח וצפון הוחלפו.<br>עברתם מהגרסה הקודמת (בקישור של Claude)? שם לוחצים "גיבוי לקובץ", וכאן "שחזור מגיבוי", וכל הניווטים עוברים.</p>
+</section>
+
+<!-- ============ NAV FOLDER ============ -->
+<section id="nav" hidden>
+  <div class="top">
+    <button class="back" id="back" type="button" aria-label="חזרה לרשימת הניווטים">→</button>
+    <input id="navName" maxlength="60" aria-label="שם הניווט">
+  </div>
+
+  <form id="pf" class="card" autocomplete="off">
+    <label for="pname">שם הנקודה <small>(לא חובה)</small></label>
+    <input id="pname" maxlength="40" placeholder="נקודה 1">
+    <div class="row mt">
+      <div><label for="px">מזרח <small>(X)</small></label><input class="num" id="px" inputmode="numeric" placeholder="671151"></div>
+      <div><label for="py">צפון <small>(Y)</small></label><input class="num" id="py" inputmode="numeric" placeholder="465344"></div>
+    </div>
+    <button class="btn go mt" type="submit">+ הוסף נקודה</button>
+    <p class="msg" id="pmsg" role="alert"></p>
+  </form>
+
+  <div id="withPts">
+    <h2>כל הנקודות</h2>
+    <div class="acts">
+      <a class="btn maps" id="allGm" target="_blank" rel="noopener">הצג את כל הנקודות בגוגל מפות</a>
+      <button class="btn earth" id="allGe" type="button">הצג את כל הנקודות בגוגל ארת</button>
+      <a class="btn topo" id="allPlan" target="_blank" rel="noopener">תכנן מסלול בין הנקודות (מפה טופוגרפית)</a>
+      <div class="card" id="geHelp" hidden style="font-size:15px">
+        <b>הקובץ נשמר. עכשיו בגוגל ארת:</b>
+        <ol style="margin:6px 0 0;padding-inline-start:20px">
+          <li>פותחים את Google Earth (באפליקציה או ב-earth.google.com).</li>
+          <li>תפריט ← <b>פרויקטים</b> ← <b>חדש</b> (או "פתיחה") ← <b>ייבוא קובץ</b>.</li>
+          <li>בוחרים את הקובץ <b id="geFile"></b> מהטלפון. אין צורך לפתוח את ה-zip.</li>
+        </ol>
+        <p style="margin:6px 0 0;color:var(--mute)">כל הנקודות יופיעו יחד, ממוספרות ועם השמות שלהן.</p>
+      </div>
+      <div class="grid2">
+        <button class="btn ghost" id="copyList" type="button">העתק רשימה</button>
+        <button class="btn ghost" id="copyLinks" type="button">העתק קישורים</button>
+      </div>
+      <button class="btn ghost" id="allCsv" type="button">קובץ CSV (ל-Google My Maps)</button>
+    </div>
+    <p class="msg" id="amsg"></p>
+
+    <h2>סקיצת מסלול</h2>
+    <div class="fig"><svg id="sk" role="img" aria-label="סקיצת הנקודות לפי הסדר, צפון למעלה"></svg></div>
+    <p class="note" style="margin-top:8px">צפון למעלה. המרחקים והאזימוטים הם לפי רשת UTM, בקו ישר בין הנקודות.</p>
+
+    <h2>נקודות</h2>
+    <ul id="pts"></ul>
+  </div>
+  <p class="empty" id="noPts">עדיין אין נקודות בניווט הזה. מוסיפים את הראשונה בטופס למעלה.</p>
+
+  <button class="btn ghost danger mt" id="delNav" type="button">מחק את הניווט</button>
+  <p class="note">קובץ ה-CSV נפתח בגוגל ארת (בפרויקטים, דרך "ייבוא קובץ") או ב-Google My Maps, ושם כל הנקודות מופיעות יחד כשכבה אחת. בכפתור "טופוגרפית" כל נקודה נפתחת על מפה עם קווי גובה, וב"לוויין + גובה" על תצלום לוויין עם קווי גובה מצוירים (CalTopo; הנקודה במרכז, מסומנת בצלב). שם של נקודה משנים בכפתור ✎.</p>
+</section>
+</main>
+
+<script>
+{
+/* ---------- geodesy ---------- */
+const D=Math.PI/180;
+const GRS={a:6378137,f:1/298.257222101}, WGS={a:6378137,f:1/298.257223563};
+const ITM={lat0:31.7343936111*D,lon0:35.2045169444*D,k0:1.0000067,FE:219529.584,FN:626907.39};
+const UTM36={lat0:0,lon0:33*D,k0:0.9996,FE:500000,FN:0};
+const H={tx:-24.0024,ty:-17.1032,tz:-17.8444,rx:-0.33077,ry:-1.85269,rz:1.66969,s:5.4248};
+function merid(phi,e2){const e4=e2*e2,e6=e4*e2;
+  return (1-e2/4-3*e4/64-5*e6/256)*phi-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*phi)
+   +(15*e4/256+45*e6/1024)*Math.sin(4*phi)-(35*e6/3072)*Math.sin(6*phi)}
+function tmInverse(x,y,el,p){
+  const a=el.a,e2=el.f*(2-el.f),ep2=e2/(1-e2),e4=e2*e2,e6=e4*e2;
+  const M=a*merid(p.lat0,e2)+(y-p.FN)/p.k0, mu=M/(a*(1-e2/4-3*e4/64-5*e6/256));
+  const e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+  const p1=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)
+    +(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+  const s=Math.sin(p1),c=Math.cos(p1),t=Math.tan(p1);
+  const C1=ep2*c*c,T1=t*t,N1=a/Math.sqrt(1-e2*s*s),R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),d=(x-p.FE)/(N1*p.k0);
+  const lat=p1-(N1*t/R1)*(d*d/2-(5+3*T1+10*C1-4*C1*C1-9*ep2)*d**4/24+(61+90*T1+298*C1+45*T1*T1-252*ep2-3*C1*C1)*d**6/720);
+  const lon=p.lon0+(d-(1+2*T1+C1)*d**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*d**5/120)/c;
+  return [lat,lon]}
+function tmForward(lat,lon,el,p){
+  const a=el.a,e2=el.f*(2-el.f),ep2=e2/(1-e2),s=Math.sin(lat),c=Math.cos(lat),t=Math.tan(lat);
+  const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep2*c*c,A=c*(lon-p.lon0),M=a*merid(lat,e2),M0=a*merid(p.lat0,e2);
+  return [p.FE+p.k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120),
+          p.FN+p.k0*(M-M0+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720))]}
+function toXYZ(lat,lon,el){const e2=el.f*(2-el.f),s=Math.sin(lat),N=el.a/Math.sqrt(1-e2*s*s);
+  return [N*Math.cos(lat)*Math.cos(lon),N*Math.cos(lat)*Math.sin(lon),N*(1-e2)*s]}
+function fromXYZ([X,Y,Z],el){const e2=el.f*(2-el.f),p=Math.hypot(X,Y);let lat=Math.atan2(Z,p*(1-e2));
+  for(let i=0;i<8;i++){const s=Math.sin(lat),N=el.a/Math.sqrt(1-e2*s*s);lat=Math.atan2(Z+e2*N*s,p)}
+  return [lat,Math.atan2(Y,X)]}
+function helmert([X,Y,Z]){const r=D/3600,rx=H.rx*r,ry=H.ry*r,rz=H.rz*r,k=1+H.s*1e-6;
+  return [H.tx+k*(X-rz*Y+ry*Z),H.ty+k*(rz*X+Y-rx*Z),H.tz+k*(-ry*X+rx*Y+Z)]}
+function itmToWgs(x,y){const [la,lo]=tmInverse(x,y,GRS,ITM),[lat,lon]=fromXYZ(helmert(toXYZ(la,lo,GRS)),WGS);return [lat/D,lon/D]}
+function utmToWgs(e,n){const [la,lo]=tmInverse(e,n,WGS,UTM36);return [la/D,lo/D]}
+function wgsToUtm(lat,lon){return tmForward(lat*D,lon*D,WGS,UTM36)}
+function classify(e,n){
+  if(e>=550000&&e<=800000){
+    if(n>=3200000&&n<=3750000)return {g:'utm',e,n};
+    if(n>=200000&&n<=750000)return {g:'utm',e,n:n+3000000}}
+  if(e>=100000&&e<=300000&&n>=350000&&n<=820000)return {g:'itm',e,n};
+  return null}
+/* parse two inputs → point or error text */
+function parsePair(xi,yi){
+  const num=s=>parseFloat((s||'').replace(/[^\d.]/g,''));
+  let x=num(xi.value),y=num(yi.value),note='';
+  xi.classList.remove('bad');yi.classList.remove('bad');
+  if(isNaN(x)||isNaN(y)){(isNaN(x)?xi:yi).classList.add('bad');return {err:'צריך למלא מזרח וצפון.'}}
+  let c=classify(x,y);
+  if(!c){const s=classify(y,x);if(s){c=s;[x,y]=[y,x];note='המזרח והצפון היו הפוכים, תיקנתי.'}}
+  if(!c){xi.classList.add('bad');yi.classList.add('bad');
+    return {err:'לא זיהיתי את הנ"צ. ב-UTM: מזרח 6 ספרות (מתחיל ב-6 או 7), צפון 6 ספרות בלי ה-3 או 7 ספרות איתו.'}}
+  const [lat,lon]=c.g==='utm'?utmToWgs(c.e,c.n):itmToWgs(c.e,c.n);
+  const [ue,un]=c.g==='utm'?[c.e,c.n]:wgsToUtm(lat,lon);
+  return {x,y,g:c.g,lat,lon,ue,un,note}}
+/* split pasted "671151/465344" or 12–13 digits */
+function autoSplit(xi,yi){xi.addEventListener('input',()=>{const raw=xi.value,parts=raw.match(/\d+(\.\d+)?/g);
+  if(parts&&parts.length>=2){xi.value=parts[0];yi.value=parts[1];yi.focus();return}
+  const d=raw.replace(/\D/g,'');
+  if(d.length===12||d.length===13){xi.value=d.slice(0,6);yi.value=d.slice(6);yi.focus()}
+  else if(d.length===6&&!yi.value)yi.focus()})}
+
+/* ---------- links ---------- */
+const f6=v=>v.toFixed(6);
+const gm=p=>`https://www.google.com/maps/search/?api=1&query=${f6(p.lat)}%2C${f6(p.lon)}`;
+const ge=p=>`https://earth.google.com/web/search/${f6(p.lat)},${f6(p.lon)}`;
+const tp=p=>`https://opentopomap.org/#marker=15/${p.lat.toFixed(5)}/${p.lon.toFixed(5)}`;
+const st=p=>`https://caltopo.com/map.html#ll=${p.lat.toFixed(5)},${p.lon.toFixed(5)}&z=16&b=sat&o=c&n=1`;
+const gmAll=pts=>'https://www.google.com/maps/dir/'+pts.slice(0,10).map(p=>`${f6(p.lat)},${f6(p.lon)}`).join('/')+'/data=!4m2!4m1!3e2';
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
+let navs=[],cur=null;
+try{navs=JSON.parse(localStorage.getItem('nz-navs')||'[]');if(!Array.isArray(navs))navs=[]}catch(e){navs=[]}
+const save=()=>{try{localStorage.setItem('nz-navs',JSON.stringify(navs))}catch(e){}};
+const nav=()=>navs.find(n=>n.id===cur);
+const setMsg=(el,t,ok)=>{el.textContent=t||'';el.classList.toggle('ok',!!ok)};
+
+/* ---------- home ---------- */
+const FOLD='<svg class="fold" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#e8590c"/><path d="M2 12h36v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#f08c4a"/></svg>';
+function drawHome(){
+  $('navs').innerHTML=navs.length?navs.map(n=>`<li><button type="button" data-id="${esc(n.id)}">${FOLD}
+    <span class="nv"><b>${esc(n.name)}</b><span>${esc(n.date)} · ${n.pts.length} נקודות</span></span></button></li>`).join('')
+    :'<li class="empty">עדיין אין ניווטים. יוצרים את הראשון כאן למטה.</li>'}
+$('navs').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)open(b.dataset.id)});
+$('newNav').addEventListener('submit',e=>{e.preventDefault();
+  const name=$('newName').value.trim()||`ניווט ${today()}`;
+  const n={id:uid(),name,date:today(),pts:[]};navs.unshift(n);save();$('newName').value='';open(n.id);$('px').focus()});
+
+autoSplit($('qx'),$('qy'));
+$('qf').addEventListener('submit',e=>{e.preventDefault();const p=parsePair($('qx'),$('qy'));
+  if(p.err){setMsg($('qmsg'),p.err);$('qres').style.display='none';return}
+  $('qx').value=p.x;$('qy').value=p.y;setMsg($('qmsg'),p.note,true);
+  $('qll').textContent=`${f6(p.lat)}, ${f6(p.lon)}`;$('qgm').href=gm(p);$('qge').href=ge(p);$('qtp').href=tp(p);$('qst').href=st(p);
+  $('qres').style.display='block'});
+
+/* ---------- nav folder ---------- */
+function open(id){cur=id;location.hash='nav';render();scrollTo(0,0)}
+function render(){const n=nav();
+  $('home').hidden=!!n;$('nav').hidden=!n;
+  if(!n){drawHome();return}
+  $('navName').value=n.name;
+  const has=n.pts.length>0;$('withPts').hidden=!has;$('noPts').hidden=has;
+  $('pname').placeholder=`נקודה ${n.pts.length+1}`;
+  if(!has)return;
+  $('allGm').href=gmAll(n.pts);
+  $('allPlan').href='https://rachelmainhart-byte.github.io/nav-planner/#p='+n.pts.map(p=>`${f6(p.lat)},${f6(p.lon)},${encodeURIComponent(p.name)}`).join(';');
+  setMsg($('amsg'),n.pts.length>10?'בגוגל מפות מוצגות 10 הנקודות הראשונות. כל הנקודות נמצאות בקובץ לגוגל ארת.':'');
+  $('pts').innerHTML=n.pts.map((p,i)=>{const nx=n.pts[i+1];
+    return `<li><div class="ph"><span class="no">${i+1}</span>
+      <span class="pn"><b>${esc(p.name)}</b></span>
+      <button class="ic" type="button" data-a="ren" data-i="${i}" aria-label="שנה שם">✎</button>
+      <button class="ic" type="button" data-a="up" data-i="${i}" aria-label="הזז למעלה" ${i?'':'disabled'}>▲</button>
+      <button class="ic" type="button" data-a="dn" data-i="${i}" aria-label="הזז למטה" ${nx?'':'disabled'}>▼</button>
+      <button class="ic" type="button" data-a="del" data-i="${i}" aria-label="מחק נקודה">✕</button></div>
+      <p class="co">${esc(p.x)} / ${esc(p.y)} · ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
+      <div class="links"><a class="maps" href="${gm(p)}" target="_blank" rel="noopener">מפות</a>
+      <a class="earth" href="${ge(p)}" target="_blank" rel="noopener">ארת</a>
+      <a class="topo" href="${tp(p)}" target="_blank" rel="noopener">טופוגרפית</a>
+      <a class="sat" href="${st(p)}" target="_blank" rel="noopener">לוויין + גובה</a></div>
+      ${nx?`<p class="leg">אל נקודה ${i+2}: <b>${leg(p,nx)}</b></p>`:''}</li>`}).join('');
+  drawSketch()}
+function leg(a,b){const dx=b.ue-a.ue,dy=b.un-a.un,dist=Math.hypot(dx,dy);
+  const az=(Math.atan2(dx,dy)/D+360)%360;
+  return `${dist>=1000?(dist/1000).toFixed(2)+' ק"מ':Math.round(dist)+' מ\''} · אזימוט ${Math.round(az)}°`}
+
+autoSplit($('px'),$('py'));
+$('pf').addEventListener('submit',e=>{e.preventDefault();const n=nav();if(!n)return;
+  const p=parsePair($('px'),$('py'));if(p.err){setMsg($('pmsg'),p.err);return}
+  const name=$('pname').value.trim()||`נקודה ${n.pts.length+1}`;
+  n.pts.push({id:uid(),name,x:p.x,y:p.y,g:p.g,lat:p.lat,lon:p.lon,ue:p.ue,un:p.un});save();
+  $('pname').value='';$('px').value='';$('py').value='';
+  setMsg($('pmsg'),(p.note?p.note+' ':'')+`נוספה: ${name}`,true);render();$('px').focus()});
+$('pts').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;
+  const n=nav(),i=+b.dataset.i,a=b.dataset.a;
+  if(a==='ren'){const t=b.closest('li').querySelector('.pn b');if(!t)return;
+    const inp=document.createElement('input');inp.value=n.pts[i].name;inp.maxLength=40;inp.setAttribute('aria-label','שם הנקודה');
+    t.replaceWith(inp);inp.focus();inp.select();
+    const done=()=>{if(inp.dataset.d)return;inp.dataset.d='1';n.pts[i].name=inp.value.trim()||n.pts[i].name;save();render()};
+    inp.addEventListener('change',done);inp.addEventListener('blur',done);
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();inp.blur()}});return}
+  if(a==='del'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='מחק?';b.style.color='#d6336c';return}n.pts.splice(i,1)}
+  if(a==='up'&&i>0)[n.pts[i-1],n.pts[i]]=[n.pts[i],n.pts[i-1]];
+  if(a==='dn'&&i<n.pts.length-1)[n.pts[i+1],n.pts[i]]=[n.pts[i],n.pts[i+1]];
+  save();render()});
+$('navName').addEventListener('change',()=>{const n=nav();if(!n)return;n.name=$('navName').value.trim()||n.name;save()});
+$('back').addEventListener('click',()=>{cur=null;location.hash='';render()});
+addEventListener('hashchange',()=>{if(location.hash!=='#nav'&&cur){cur=null;render()}});
+$('delNav').addEventListener('click',()=>{const b=$('delNav');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='לחץ שוב כדי למחוק את הניווט וכל הנקודות שלו';return}
+  navs=navs.filter(n=>n.id!==cur);save();b.dataset.sure='';b.textContent='מחק את הניווט';cur=null;render()});
+
+/* sketch: points in UTM metres, north up, equal scale */
+const sk=$('sk');
+function drawSketch(){const n=nav();if(!n||!n.pts.length)return;
+  const W=sk.clientWidth,Hh=sk.clientHeight;if(!W||!Hh)return;
+  const P=n.pts,xs=P.map(p=>p.ue),ys=P.map(p=>p.un);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const pad=34,span=Math.max(maxx-minx,maxy-miny,200),sc=Math.min((W-2*pad)/Math.max(maxx-minx,1),(Hh-2*pad)/Math.max(maxy-miny,1),(Math.min(W,Hh)-2*pad)/span);
+  const cx=(minx+maxx)/2,cy=(miny+maxy)/2,X=v=>W/2+(v-cx)*sc,Y=v=>Hh/2-(v-cy)*sc;
+  let rings='';for(let r=1;r<=7;r++)rings+=`<ellipse cx="${W*.78}" cy="${Hh*.2}" rx="${r*W*.09}" ry="${r*Hh*.1}"/>`;
+  const line=P.map(p=>`${X(p.ue).toFixed(1)},${Y(p.un).toFixed(1)}`).join(' ');
+  const bar=[100,200,500,1000,2000,5000,10000,20000].find(m=>m*sc>=W*.18)||20000;
+  sk.innerHTML=`<g fill="none" stroke="var(--contour)" stroke-width="1.1" opacity=".6">${rings}</g>
+    <polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5" opacity=".7"/>
+    ${P.map((p,i)=>`<g><circle cx="${X(p.ue)}" cy="${Y(p.un)}" r="13" fill="var(--acc)" stroke="var(--card)" stroke-width="3"/>
+      <text x="${X(p.ue)}" y="${Y(p.un)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${i+1}</text></g>`).join('')}
+    <g transform="translate(${W-28},26)" fill="var(--ink)"><path d="M0-14L6 4 0 0-6 4z"/><text y="18" text-anchor="middle" font-size="12" font-weight="700">צ</text></g>
+    <g transform="translate(14,${Hh-14})"><line x1="0" x2="${bar*sc}" stroke="var(--ink)" stroke-width="3"/>
+      <text x="0" y="-7" font-size="12" fill="var(--mute)" text-anchor="start" direction="ltr">${bar>=1000?bar/1000+' km':bar+' m'}</text></g>`}
+const ro=new ResizeObserver(drawSketch);ro.observe(sk);
+
+/* ---------- exports ---------- */
+async function saveFile(name,data,msgEl){
+  try{const type=/\.csv$/.test(name)?'text/csv;charset=utf-8':/\.json$/.test(name)?'application/json':'application/octet-stream';
+    const blob=data instanceof Blob?data:new Blob([data],{type});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);setMsg(msgEl,'',true);return true}
+  catch(e){setMsg(msgEl,'לא הצלחתי לשמור את הקובץ. נסו שוב.');return false}}
+/* zipped ESRI Shapefile (points, WGS84) — Google Earth web & mobile import it directly */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  for(const [name,data] of files){const nb=enc.encode(name),crc=crc32(data),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+    c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+    c.setUint16(28,nb.length,true);c.setUint32(42,off,true);cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length}
+  const cl=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function utf8Cut(s,max){const enc=new TextEncoder();let b=enc.encode(s);while(b.length>max){s=s.slice(0,-1);b=enc.encode(s)}return b}
+function shapefile(pts){const n=pts.length,enc=new TextEncoder();
+  const xs=pts.map(p=>p.lon),ys=pts.map(p=>p.lat),bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const head=(len)=>{const v=new DataView(new ArrayBuffer(100));v.setInt32(0,9994);v.setInt32(24,len/2);v.setInt32(28,1000,true);v.setInt32(32,1,true);
+    bb.forEach((b,i)=>v.setFloat64(36+8*i,b,true));return v};
+  const shp=head(100+28*n),shpB=new Uint8Array(100+28*n);shpB.set(new Uint8Array(shp.buffer));const sv=new DataView(shpB.buffer);
+  const shx=head(100+8*n),shxB=new Uint8Array(100+8*n);shxB.set(new Uint8Array(shx.buffer));const xv=new DataView(shxB.buffer);
+  pts.forEach((p,i)=>{const o=100+28*i;sv.setInt32(o,i+1);sv.setInt32(o+4,10);sv.setInt32(o+8,1,true);sv.setFloat64(o+12,p.lon,true);sv.setFloat64(o+20,p.lat,true);
+    xv.setInt32(100+8*i,o/2);xv.setInt32(104+8*i,10)});
+  const F=[['Name',120],['NZ',30],['Num',6]],rl=1+F.reduce((s,f)=>s+f[1],0),hl=32+32*F.length+1;
+  const dbf=new Uint8Array(hl+rl*n+1),dv=new DataView(dbf.buffer),d=new Date();
+  dbf[0]=3;dbf[1]=d.getFullYear()-1900;dbf[2]=d.getMonth()+1;dbf[3]=d.getDate();dv.setUint32(4,n,true);dv.setUint16(8,hl,true);dv.setUint16(10,rl,true);
+  F.forEach(([nm,len],i)=>{const o=32+32*i;dbf.set(enc.encode(nm),o);dbf[o+11]=67;dbf[o+16]=len});dbf[hl-1]=13;
+  pts.forEach((p,i)=>{let o=hl+rl*i;dbf.fill(32,o,o+rl);o++;
+    [`${i+1}. ${p.name}`,`${p.x}/${p.y}`,String(i+1)].forEach((v,j)=>{dbf.set(utf8Cut(v,F[j][1]),o);o+=F[j][1]})});
+  dbf[dbf.length-1]=26;
+  const prj=enc.encode('GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]');
+  return zip([['points.shp',shpB],['points.shx',shxB],['points.dbf',dbf],['points.prj',prj],['points.cpg',enc.encode('UTF-8')]])}const safeName=s=>s.replace(/[\\/:*?"<>|]/g,'').trim()||'navigation';
+const csvq=s=>`"${String(s).replace(/"/g,'""')}"`;
+$('allGe').addEventListener('click',async()=>{const n=nav(),fn=safeName(n.name)+'.zip';$('geHelp').hidden=true;
+  if(await saveFile(fn,shapefile(n.pts),$('amsg'))){$('geFile').textContent=fn;$('geHelp').hidden=false}});
+$('allCsv').addEventListener('click',()=>{const n=nav();
+  const rows=['name,latitude,longitude,description',...n.pts.map((p,i)=>[csvq(`${i+1}. ${p.name}`),f6(p.lat),f6(p.lon),csvq(`נ"צ ${p.x}/${p.y}`)].join(','))];
+  saveFile(safeName(n.name)+'.csv','﻿'+rows.join('\r\n'),$('amsg'))});
+async function copy(text,btn,label){try{await navigator.clipboard.writeText(text);btn.textContent='הועתק ✓'}
+  catch(e){btn.textContent='לא הצלחתי להעתיק'}setTimeout(()=>btn.textContent=label,2200)}
+$('copyList').addEventListener('click',()=>{const n=nav();
+  copy(`${n.name} (${n.date})\n`+n.pts.map((p,i)=>`${i+1}. ${p.name}: ${p.x}/${p.y}`+(n.pts[i+1]?` → ${leg(p,n.pts[i+1])}`:'')).join('\n'),$('copyList'),'העתק רשימה')});
+$('copyLinks').addEventListener('click',()=>{const n=nav();
+  copy(`${n.name}\nכל הנקודות: ${gmAll(n.pts)}\n`+n.pts.map((p,i)=>`${i+1}. ${p.name}: ${gm(p)}`).join('\n'),$('copyLinks'),'העתק קישורים')});
+$('bk').addEventListener('click',()=>saveFile(`navigations-backup-${today()}.json`,JSON.stringify({v:1,navs},null,1),$('bmsg')));
+$('rs').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text()),list=Array.isArray(d)?d:d.navs;
+    if(!Array.isArray(list))throw 0;
+    const clean=list.filter(n=>n&&typeof n.name==='string'&&Array.isArray(n.pts)).map(n=>({id:String(n.id||uid()),name:String(n.name),date:String(n.date||''),
+      pts:n.pts.filter(p=>p&&isFinite(p.lat)&&isFinite(p.lon)&&isFinite(p.ue)&&isFinite(p.un)).map(p=>({id:String(p.id||uid()),name:String(p.name||''),
+        x:Number(p.x),y:Number(p.y),g:p.g==='itm'?'itm':'utm',lat:+p.lat,lon:+p.lon,ue:+p.ue,un:+p.un}))}));
+    const have=new Set(navs.map(n=>n.id));let added=0;
+    for(const n of clean)if(!have.has(n.id)){navs.push(n);added++}
+    save();render();setMsg($('bmsg'),`שוחזרו ${added} ניווטים.`,true)}
+  catch(err){setMsg($('bmsg'),'הקובץ הזה אינו גיבוי תקין של האפליקציה.')}
+  e.target.value=''});
+
+/* migrate single-point history from the first version into a folder */
+try{const old=JSON.parse(localStorage.getItem('nz-hist')||'[]');
+  if(old.length&&!localStorage.getItem('nz-migrated')){
+    const pts=old.slice().reverse().map((h,i)=>{const c=classify(h.x,h.y);if(!c)return null;
+      const [ue,un]=c.g==='utm'?[c.e,c.n]:wgsToUtm(h.lat,h.lon);
+      return {id:uid(),name:`נקודה ${i+1}`,x:h.x,y:h.y,g:c.g,lat:h.lat,lon:h.lon,ue,un}}).filter(Boolean);
+    if(pts.length)navs.push({id:uid(),name:'נקודות מהגרסה הקודמת',date:today(),pts});
+    localStorage.setItem('nz-migrated','1');save()}}catch(e){}
+
+render();
+/* install as app */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)$('inst').hidden=false});
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$('inst').hidden=false;$('instTxt').textContent='בספארי: לוחצים על כפתור השיתוף ⬆︎ ואז "הוספה למסך הבית".';$('instBtn').hidden=true}
+$('instBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('inst').hidden=true});
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
