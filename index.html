@@ -131,6 +131,10 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
 #pres .nzbig b{display:block;font:800 26px/1.2 Heebo,monospace;letter-spacing:.04em;direction:ltr}
 #pres .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 #pres select{width:100%;font:500 16px Heebo,sans-serif;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#qmsg:empty{display:none}
+.rv2{margin-top:18px;padding-top:14px;border-top:1px dashed #d8ccb0}
+.rv2 p{margin:0 0 10px;color:#6b5f48;font-size:15px}
+.plan p{margin:0 0 12px;color:#6b5f48;font-size:15px}
 #inst{display:flex;align-items:center;gap:12px;margin-top:12px}
 #inst img{flex:none;width:52px;height:52px;border-radius:12px}
 #inst div{flex:1}#inst b{display:block}#inst span{color:var(--mute);font-size:14px}
@@ -143,29 +147,10 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
 <!-- ============ HOME ============ -->
 <section id="home">
   <h1>תיק ניווט</h1>
-  <p class="sub">כל ניווט הוא תיקייה עם הנקודות שלו. מזינים נ"צ (UTM 6+6, בלי ה-3), ומציגים את כולן בגוגל מפות, בגוגל ארת או במפה טופוגרפית.</p>
-  <a class="btn topo" href="https://rachelmainhart-byte.github.io/nav-planner/" target="_blank" rel="noopener">מתכנן מסלול: ציור מסלול על מפה טופוגרפית</a>
+  <p class="sub">נ"צ למפה ומפה לנ"צ, תיקיות ניווט ומתכנן מסלול – הכול במקום אחד. עובד עם נ"צ UTM 6+6 (בלי ה-3).</p>
   <div class="card" id="inst" hidden><img src="icon-192.png" alt=""><div><b>התקנה כאפליקציה</b><span id="instTxt">אייקון במסך הבית, נפתח במסך מלא, עובד גם בלי קליטה.</span></div><button class="btn go" id="instBtn" type="button">התקן</button></div>
 
-  <h2>הניווטים שלי</h2>
-  <div class="card gate" id="gate" hidden>
-    <svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true"><g stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"><line x1="30" y1="26" x2="12" y2="12"/><line x1="66" y1="26" x2="84" y2="12"/><line x1="30" y1="30" x2="12" y2="42"/><line x1="66" y1="30" x2="84" y2="42"/></g>
-      <g fill="none" stroke="#e0aa66" stroke-width="2.5"><ellipse cx="12" cy="10" rx="11" ry="3.5"/><ellipse cx="84" cy="10" rx="11" ry="3.5"/><ellipse cx="12" cy="44" rx="11" ry="3.5"/><ellipse cx="84" cy="44" rx="11" ry="3.5"/></g>
-      <rect x="30" y="18" width="36" height="18" rx="9" fill="#ff8a3d"/><circle cx="48" cy="27" r="5" fill="#232d17"/></svg>
-    <h3>תיקיות הניווט נפתחות בתרומה</h3>
-    <p>תיקיות הניווט, הסקיצה, המרחקים והאזימוטים, הקבצים לגוגל ארת והמעבר למתכנן המסלול – פתוחים למי שתורם 50 ₪ לפרויקט הרחפנים של לוחמי חטיבת החשמונאים.</p>
-    <a class="btn go" id="gDon" href="https://pe4ch.com/ref/Ns0RYz2q1che?lang=he" target="_blank" rel="noopener">לתרומה של 50 ₪ (אשראי או ביט)</a>
-    <button class="btn ghost" id="gYes" type="button">תרמתי – פתחו לי את התיקיות ✓</button>
-    <small>התרומה עוברת ישירות לפרויקט, דרך עמותת הצלה יו"ש ללא גבולות, ומוכרת לצורכי מס (סעיף 46).<br>ההמרה המהירה של נקודה אחת פתוחה לכולם.</small>
-  </div>
-  <p class="msg ok" id="thx" hidden>תודה רבה על התרומה! 🙏 תיקיות הניווט פתוחות.</p>
-  <ul id="navs"></ul>
-  <form id="newNav" class="newnav">
-    <input id="newName" placeholder="שם הניווט, למשל: ניווט לילה 3" maxlength="60" aria-label="שם ניווט חדש">
-    <button class="btn go" type="submit">+ ניווט חדש</button>
-  </form>
-
-  <h2>המרה מהירה של נקודה אחת</h2>
+  <h2>נקודה אחת</h2>
   <form id="qf" class="card" autocomplete="off">
     <div class="row">
       <div><label for="qx">מזרח <small>(X)</small></label><input class="num" id="qx" inputmode="numeric" placeholder="671151"></div>
@@ -182,12 +167,32 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
         <a class="btn sat" id="qst" target="_blank" rel="noopener">לוויין + גובה</a>
       </div>
     </div>
+    <div class="rv2"><p>או הפוך: מהמפה לנ"צ – נועצים נקודה במפה או משתמשים במיקום של הטלפון.</p>
+      <div class="grid2"><button class="btn go" id="rGps" type="button">📍 המיקום שלי</button><button class="btn topo" id="rMap" type="button">נעיצה במפה</button></div></div>
   </form>
 
-  <h2>מהמפה לנ"צ</h2>
-  <div class="card rv">
-    <p>נועצים נקודה במפה, או משתמשים במיקום של הטלפון, ומקבלים את הנ"צ המדויק שלה (UTM 6+6, בלי ה-3).</p>
-    <div class="grid2"><button class="btn go" id="rGps" type="button">📍 המיקום שלי</button><button class="btn topo" id="rMap" type="button">נעיצה במפה</button></div>
+  <h2>הניווטים שלי</h2>
+  <div class="card gate" id="gate" hidden>
+    <svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true"><g stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"><line x1="30" y1="26" x2="12" y2="12"/><line x1="66" y1="26" x2="84" y2="12"/><line x1="30" y1="30" x2="12" y2="42"/><line x1="66" y1="30" x2="84" y2="42"/></g>
+      <g fill="none" stroke="#e0aa66" stroke-width="2.5"><ellipse cx="12" cy="10" rx="11" ry="3.5"/><ellipse cx="84" cy="10" rx="11" ry="3.5"/><ellipse cx="12" cy="44" rx="11" ry="3.5"/><ellipse cx="84" cy="44" rx="11" ry="3.5"/></g>
+      <rect x="30" y="18" width="36" height="18" rx="9" fill="#ff8a3d"/><circle cx="48" cy="27" r="5" fill="#232d17"/></svg>
+    <h3>תיקיות הניווט נפתחות בתרומה</h3>
+    <p>תיקיות הניווט, הסקיצה, המרחקים והאזימוטים, הקבצים לגוגל ארת והמעבר למתכנן המסלול – פתוחים למי שתורם 50 ₪ לפרויקט הרחפנים של לוחמי חטיבת החשמונאים.</p>
+    <a class="btn go" id="gDon" href="https://pe4ch.com/ref/Ns0RYz2q1che?lang=he" target="_blank" rel="noopener">לתרומה של 50 ₪ (אשראי או ביט)</a>
+    <button class="btn ghost" id="gYes" type="button">תרמתי – פתחו לי את התיקיות ✓</button>
+    <small>התרומה עוברת ישירות לפרויקט, דרך עמותת הצלה יו"ש ללא גבולות, ומוכרת לצורכי מס (סעיף 46).<br>ההמרה של נקודה אחת, בשני הכיוונים, פתוחה לכולם.</small>
+  </div>
+  <p class="msg ok" id="thx" hidden>תודה רבה על התרומה! 🙏 תיקיות הניווט פתוחות.</p>
+  <ul id="navs"></ul>
+  <form id="newNav" class="newnav">
+    <input id="newName" placeholder="שם הניווט, למשל: ניווט לילה 3" maxlength="60" aria-label="שם ניווט חדש">
+    <button class="btn go" type="submit">+ ניווט חדש</button>
+  </form>
+
+  <h2>מתכנן מסלול</h2>
+  <div class="card plan" id="planCard">
+    <p>מציירים מסלול על מפה טופוגרפית ומקבלים מרחק, אזימוטים, פרופיל גובה ומרחק אפקטיבי. אפשר גם לשלוח אליו ניווט שלם מתוך תיקייה.</p>
+    <a class="btn topo" href="https://rachelmainhart-byte.github.io/nav-planner/" target="_blank" rel="noopener">פתיחת מתכנן המסלול</a>
   </div>
 
   <div class="grid2 mt">
