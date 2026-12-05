@@ -93,6 +93,12 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
 .ic:disabled{opacity:.3}
 .links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
 .sat{background:#4b3f72;color:#fff}
+.garmin{background:#1f2a33;color:#fff}
+.chk{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--mute);margin:2px 2px 4px;line-height:1.4}
+.chk input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#e8590c}
+#gpxHelp .gh{margin:10px 0 2px;font-weight:800;color:#e8590c}
+#gpxHelp ol{margin:0;padding-inline-start:20px;line-height:1.55}
+.co.gr{direction:rtl;text-align:right;margin-top:2px}
 .pn input{font-weight:700;font-size:17px;padding:6px 8px}
 .co{margin:6px 0 0;color:var(--mute);direction:ltr;text-align:right;font-size:13px}
 @media(max-width:440px){.links,.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -262,6 +268,24 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
         <button class="btn ghost" id="copyList" type="button">העתק רשימה</button>
         <button class="btn ghost" id="copyLinks" type="button">העתק קישורים</button>
       </div>
+      <button class="btn garmin" id="allGpx" type="button">⌚ ייצוא לשעון גרמין (GPX)</button>
+      <label class="chk"><input type="checkbox" id="gNum"> שמות במספרים במקום בעברית (לשעונים שלא מציגים עברית)</label>
+      <div class="card" id="gpxHelp" hidden style="font-size:15px">
+        <b>הקובץ <span id="gpxFile" dir="ltr"></span> נשמר. איך מכניסים אותו לשעון:</b>
+        <p class="gh">בכבל למחשב – מומלץ, בלי ענן</p>
+        <ol>
+          <li>מעבירים את הקובץ למחשב, ומחברים את השעון למחשב בכבל הטעינה.</li>
+          <li>השעון מופיע במחשב כמו כונן (ב"מחשב זה"). במק צריך תוכנה כמו OpenMTP.</li>
+          <li>מעתיקים את הקובץ לתיקייה <b dir="ltr">GARMIN\NewFiles</b> שבשעון, ומנתקים.</li>
+          <li>בשעון: הנקודות נמצאות ב<b>מיקומים שמורים</b> (Saved Locations), והמסלול ב<b>ניווט ← מסלולים</b> (Courses).</li>
+        </ol>
+        <p class="gh">דרך Garmin Connect</p>
+        <ol>
+          <li>במחשב, באתר connect.garmin.com: <b>אימון ותכנון ← מסלולים ← ייבוא</b> (Import).</li>
+          <li>בוחרים את הקובץ, שומרים, ולוחצים <b>שליחה למכשיר</b>.</li>
+        </ol>
+        <p class="note" style="margin:8px 0 0">בדרך הזאת הנקודות עוברות דרך השרתים של גרמין. שמות התפריטים משתנים מעט בין דגמים. בשעון שלא מקבל קבצים אפשר להקליד כל נקודה ידנית לפי שורת ה"גרמין" שלה (בשעון: הגדרות ← מערכת ← פורמט מיקום ← UTM).</p>
+      </div>
       <button class="btn ghost" id="allCsv" type="button">קובץ CSV (ל-Google My Maps)</button>
     </div>
     <p class="msg" id="amsg"></p>
@@ -404,6 +428,7 @@ function render(){const n=nav();
       <button class="ic" type="button" data-a="dn" data-i="${i}" aria-label="הזז למטה" ${nx?'':'disabled'}>▼</button>
       <button class="ic" type="button" data-a="del" data-i="${i}" aria-label="מחק נקודה">✕</button></div>
       <p class="co">${esc(p.x)} / ${esc(p.y)} · ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</p>
+      <p class="co gr">בגרמין: <bdi dir="ltr">${garminUtm(p)}</bdi></p>
       <div class="links"><a class="maps" href="${gm(p)}" target="_blank" rel="noopener">מפות</a>
       <a class="earth" href="${ge(p)}" target="_blank" rel="noopener">ארת</a>
       <a class="topo" href="${tp(p)}" target="_blank" rel="noopener">טופוגרפית</a>
@@ -558,6 +583,21 @@ function shapefile(pts){const n=pts.length,enc=new TextEncoder();
 const csvq=s=>`"${String(s).replace(/"/g,'""')}"`;
 $('allGe').addEventListener('click',async()=>{const n=nav(),fn=safeName(n.name)+'.zip';$('geHelp').hidden=true;
   if(await saveFile(fn,shapefile(n.pts),$('amsg'))){$('geFile').textContent=fn;$('geHelp').hidden=false}});
+/* Garmin: UTM as the watch shows it (zone+band, 7-digit easting, full northing) and a GPX 1.1 file */
+function garminUtm(p){const [e,n]=wgsToUtm(p.lat,p.lon),band='CDEFGHJKLMNPQRSTUVWX'[Math.floor((p.lat+80)/8)];
+  return `36${band} ${String(Math.round(e)).padStart(7,'0')} ${String(Math.round(n)).padStart(7,'0')}`}
+function gpx(n,numbers){const d=new Date(),tag=String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0');
+  const nm=(p,i)=>numbers?`${tag}-${String(i+1).padStart(2,'0')}`:`${i+1} ${p.name}`.slice(0,30);
+  const ll=p=>`lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}"`;
+  const w=n.pts.map((p,i)=>`<wpt ${ll(p)}><name>${esc(nm(p,i))}</name><cmt>${esc(`${p.name} · נ"צ ${p.x}/${p.y}`)}</cmt><desc>${esc(`${p.name} · נ"צ ${p.x}/${p.y}`)}</desc><sym>Flag, Blue</sym></wpt>`).join('\n');
+  const tn=numbers?`TN ${tag}`:n.name.slice(0,30);
+  const trk=n.pts.length>1?`\n<trk><name>${esc(tn)}</name><trkseg>${n.pts.map(p=>`<trkpt ${ll(p)}></trkpt>`).join('')}</trkseg></trk>`:'';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Tik Nivut" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(n.name)}</name></metadata>\n${w}${trk}\n</gpx>\n`}
+$('allGpx').addEventListener('click',async()=>{const n=nav(),d=new Date(),p2=x=>String(x).padStart(2,'0');
+  const fn=`tik-nivut-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.gpx`;$('gpxHelp').hidden=true;
+  if(await saveFile(fn,new Blob([gpx(n,$('gNum').checked)],{type:'application/gpx+xml'}),$('amsg'))){$('gpxFile').textContent=fn;$('gpxHelp').hidden=false;$('gpxHelp').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+try{$('gNum').checked=localStorage.getItem('nz-gnum')==='1'}catch(e){}
+$('gNum').addEventListener('change',()=>{try{localStorage.setItem('nz-gnum',$('gNum').checked?'1':'0')}catch(e){}});
 $('allCsv').addEventListener('click',()=>{const n=nav();
   const rows=['name,latitude,longitude,description',...n.pts.map((p,i)=>[csvq(`${i+1}. ${p.name}`),f6(p.lat),f6(p.lon),csvq(`נ"צ ${p.x}/${p.y}`)].join(','))];
   saveFile(safeName(n.name)+'.csv','﻿'+rows.join('\r\n'),$('amsg'))});
