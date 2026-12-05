@@ -103,6 +103,34 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
 .note{font-size:13px;color:var(--mute);margin-top:24px;line-height:1.6}
 .danger{color:#d6336c;border-color:#d6336c55}
 [hidden]{display:none!important}
+.gate{background:linear-gradient(140deg,#3b4a2a,#232d17);color:#fff;border:0;text-align:center;padding:20px 18px 18px;box-shadow:0 8px 24px #2c382040}
+.gate svg{display:block;margin:0 auto 4px}
+.gate h3{margin:4px 0 6px;font-size:22px;line-height:1.25}
+.gate p{margin:0 0 14px;color:#ebe3cf;font-size:15px}
+.gate .btn{margin-top:10px}
+.gate .ghost{color:#fff;border-color:#ffffff66}
+.gate small{display:block;margin-top:12px;color:#cfc6b0;font-size:12.5px;line-height:1.5}
+/* pick: map -> grid ref */
+.rv{background:linear-gradient(140deg,#fbf7ee,#f3ead6)}
+.rv p{margin:0 0 12px;color:var(--mute);font-size:15px}
+#pick .top h2{margin:0;font-size:22px;flex:1}
+.seg2{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg2 button{border:0;background:none;font:700 14px Heebo,sans-serif;padding:8px 12px;border-radius:9px;color:var(--ink);cursor:pointer}
+.seg2 button.on{background:var(--acc2);color:#fff}
+#pmap{position:relative;height:clamp(300px,52svh,520px);border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#dcd3bf}
+#pmap .leaflet-container{direction:ltr}
+#pmapEl{position:absolute;inset:0}
+#pGps2{position:absolute;z-index:1000;top:10px;right:10px;width:48px;height:48px;border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px #0004;font-size:22px;cursor:pointer}
+.pin{width:30px;height:30px;margin:-30px 0 0 -15px;position:relative}
+.pin:before{content:"";position:absolute;left:3px;top:0;width:24px;height:24px;border-radius:50% 50% 50% 0;background:var(--acc);transform:rotate(-45deg);box-shadow:0 2px 6px #0006;border:3px solid #fff}
+.me{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e833}
+#pstat{min-height:22px;margin:8px 2px 0;font-size:14px;color:var(--mute)}
+#pres .nzbig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+#pres .nzbig div{background:var(--bg);border:2px solid var(--line);border-radius:12px;text-align:center;padding:6px 4px}
+#pres .nzbig small{display:block;font-size:13px;color:var(--mute);font-weight:700}
+#pres .nzbig b{display:block;font:800 26px/1.2 Heebo,monospace;letter-spacing:.04em;direction:ltr}
+#pres .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+#pres select{width:100%;font:500 16px Heebo,sans-serif;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 #inst{display:flex;align-items:center;gap:12px;margin-top:12px}
 #inst img{flex:none;width:52px;height:52px;border-radius:12px}
 #inst div{flex:1}#inst b{display:block}#inst span{color:var(--mute);font-size:14px}
@@ -120,6 +148,17 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
   <div class="card" id="inst" hidden><img src="icon-192.png" alt=""><div><b>התקנה כאפליקציה</b><span id="instTxt">אייקון במסך הבית, נפתח במסך מלא, עובד גם בלי קליטה.</span></div><button class="btn go" id="instBtn" type="button">התקן</button></div>
 
   <h2>הניווטים שלי</h2>
+  <div class="card gate" id="gate" hidden>
+    <svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true"><g stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"><line x1="30" y1="26" x2="12" y2="12"/><line x1="66" y1="26" x2="84" y2="12"/><line x1="30" y1="30" x2="12" y2="42"/><line x1="66" y1="30" x2="84" y2="42"/></g>
+      <g fill="none" stroke="#e0aa66" stroke-width="2.5"><ellipse cx="12" cy="10" rx="11" ry="3.5"/><ellipse cx="84" cy="10" rx="11" ry="3.5"/><ellipse cx="12" cy="44" rx="11" ry="3.5"/><ellipse cx="84" cy="44" rx="11" ry="3.5"/></g>
+      <rect x="30" y="18" width="36" height="18" rx="9" fill="#ff8a3d"/><circle cx="48" cy="27" r="5" fill="#232d17"/></svg>
+    <h3>תיקיות הניווט נפתחות בתרומה</h3>
+    <p>תיקיות הניווט, הסקיצה, המרחקים והאזימוטים, הקבצים לגוגל ארת והמעבר למתכנן המסלול – פתוחים למי שתורם 50 ₪ לפרויקט הרחפנים של לוחמי חטיבת החשמונאים.</p>
+    <a class="btn go" id="gDon" href="https://pe4ch.com/ref/Ns0RYz2q1che?lang=he" target="_blank" rel="noopener">לתרומה של 50 ₪ (אשראי או ביט)</a>
+    <button class="btn ghost" id="gYes" type="button">תרמתי – פתחו לי את התיקיות ✓</button>
+    <small>התרומה עוברת ישירות לפרויקט, דרך עמותת הצלה יו"ש ללא גבולות, ומוכרת לצורכי מס (סעיף 46).<br>ההמרה המהירה של נקודה אחת פתוחה לכולם.</small>
+  </div>
+  <p class="msg ok" id="thx" hidden>תודה רבה על התרומה! 🙏 תיקיות הניווט פתוחות.</p>
   <ul id="navs"></ul>
   <form id="newNav" class="newnav">
     <input id="newName" placeholder="שם הניווט, למשל: ניווט לילה 3" maxlength="60" aria-label="שם ניווט חדש">
@@ -145,6 +184,12 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
     </div>
   </form>
 
+  <h2>מהמפה לנ"צ</h2>
+  <div class="card rv">
+    <p>נועצים נקודה במפה, או משתמשים במיקום של הטלפון, ומקבלים את הנ"צ המדויק שלה (UTM 6+6, בלי ה-3).</p>
+    <div class="grid2"><button class="btn go" id="rGps" type="button">📍 המיקום שלי</button><button class="btn topo" id="rMap" type="button">נעיצה במפה</button></div>
+  </div>
+
   <div class="grid2 mt">
     <button class="btn ghost" id="bk" type="button">גיבוי לקובץ</button>
     <label class="btn ghost" style="margin:0">שחזור מגיבוי<input type="file" id="rs" accept=".json,application/json" hidden></label>
@@ -152,6 +197,27 @@ border-radius:14px;padding:14px;cursor:pointer;color:inherit;font:inherit}
   <p class="msg" id="bmsg"></p>
   <p class="note">הנקודות נשמרות בדפדפן של הטלפון הזה. כדאי לשמור מדי פעם "גיבוי לקובץ", כי דפדפנים מוחקים לפעמים נתונים של אתרים.
   ההמרה נעשית בטלפון עצמו ודיוקה מטרים בודדים. האפליקציה מזהה לבד UTM אזור 36 (צפון עם ה-3 או בלי) או רשת ישראל, ומתקנת אם מזרח וצפון הוחלפו.</p>
+</section>
+
+<!-- ============ PICK: MAP -> GRID REF ============ -->
+<section id="pick" hidden>
+  <div class="top">
+    <button class="back" id="pBack" type="button" aria-label="חזרה">→</button>
+    <h2>נ"צ מהמפה</h2>
+    <div class="seg2" role="group" aria-label="סוג מפה"><button type="button" data-l="topo" class="on">טופו</button><button type="button" data-l="sat">לוויין</button></div>
+  </div>
+  <div id="pmap"><div id="pmapEl"></div><button id="pGps2" type="button" aria-label="המיקום שלי">📍</button></div>
+  <p id="pstat">נוגעים במפה כדי לנעוץ נקודה. את הסיכה אפשר לגרור.</p>
+  <div class="card" id="pres" hidden>
+    <div class="nzbig"><div><small>מזרח (X)</small><b id="pE"></b></div><div><small>צפון (Y)</small><b id="pN"></b></div></div>
+    <p class="co" id="pMore"></p>
+    <div class="grid2 mt"><button class="btn go" id="pCopy" type="button">העתק נ"צ</button><a class="btn maps" id="pGm" target="_blank" rel="noopener">גוגל מפות</a></div>
+    <div id="pAdd" hidden>
+      <div class="addrow"><input id="pName" maxlength="40" placeholder="שם הנקודה" aria-label="שם הנקודה"><select id="pNav" aria-label="לאיזה ניווט"></select></div>
+      <button class="btn ghost mt" id="pAddBtn" type="button">+ הוסף לניווט</button>
+    </div>
+    <p class="msg" id="pmsg"></p>
+  </div>
 </section>
 
 <!-- ============ NAV FOLDER ============ -->
@@ -293,7 +359,11 @@ const setMsg=(el,t,ok)=>{el.textContent=t||'';el.classList.toggle('ok',!!ok)};
 
 /* ---------- home ---------- */
 const FOLD='<svg class="fold" viewBox="0 0 40 32" aria-hidden="true"><path d="M2 6a3 3 0 0 1 3-3h10l4 4h16a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#e8590c"/><path d="M2 12h36v15a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3z" fill="#f08c4a"/></svg>';
-function drawHome(){
+const unlocked=()=>{try{return !!localStorage.getItem('nz-donated')}catch(e){return true}};
+function drawGate(){const u=unlocked();$('gate').hidden=u;$('navs').hidden=!u;$('newNav').hidden=!u}
+$('gYes').addEventListener('click',()=>{try{localStorage.setItem('nz-donated',new Date().toISOString())}catch(e){}
+  drawGate();$('thx').hidden=false;$('thx').scrollIntoView({block:'center',behavior:'smooth'})});
+function drawHome(){drawGate();
   $('navs').innerHTML=navs.length?navs.map(n=>`<li><button type="button" data-id="${esc(n.id)}">${FOLD}
     <span class="nv"><b>${esc(n.name)}</b><span>${esc(n.date)} · ${n.pts.length} נקודות</span></span></button></li>`).join('')
     :'<li class="empty">עדיין אין ניווטים. יוצרים את הראשון כאן למטה.</li>'}
@@ -360,7 +430,63 @@ $('pts').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
   save();render()});
 $('navName').addEventListener('change',()=>{const n=nav();if(!n)return;n.name=$('navName').value.trim()||n.name;save()});
 $('back').addEventListener('click',()=>{cur=null;location.hash='';render()});
-addEventListener('hashchange',()=>{if(location.hash!=='#nav'&&cur){cur=null;render()}});
+addEventListener('hashchange',()=>{if(location.hash!=='#nav'&&cur){cur=null;render()}if(location.hash!=='#pick'&&!$('pick').hidden)closePick()});
+
+/* ---------- pick: map / GPS -> grid ref ---------- */
+let pmap=null,pmark=null,pme=null,pacc=null,pLayer=null,pcur=null,watchId=null,watchT=null;
+function loadLeaflet(){if(window.L)return Promise.resolve();
+  return new Promise((res,rej)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.append(s)})}
+const pTiles={topo:()=>L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,subdomains:'abc',attribution:'© OpenTopoMap (CC-BY-SA) · © OpenStreetMap'}),
+  sat:()=>L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'צילום: Esri, Maxar'})};
+function setLayer(k){if(!pmap)return;if(pLayer)pmap.removeLayer(pLayer);pLayer=pTiles[k]().addTo(pmap);
+  document.querySelectorAll('#pick .seg2 button').forEach(b=>b.classList.toggle('on',b.dataset.l===k))}
+document.querySelectorAll('#pick .seg2 button').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.l)));
+async function openPick(gps){stopWatch();$('home').hidden=true;$('nav').hidden=true;$('pick').hidden=false;location.hash='pick';scrollTo(0,0);
+  if(gps)locate();
+  try{await loadLeaflet()}catch(e){$('pstat').textContent='המפה לא נטענה (אין אינטרנט?). כפתור 📍 עדיין נותן נ"צ מהמיקום.';return}
+  if(!pmap){pmap=L.map('pmapEl',{zoomControl:true}).setView([31.6,34.95],8);setLayer('topo');
+    pmap.on('click',e=>{stopWatch();setPick(e.latlng.lat,e.latlng.lng,null,'map')})}
+  setTimeout(()=>pmap.invalidateSize(),60);
+  if(pcur)showOnMap(pcur)}
+function closePick(){stopWatch();$('pick').hidden=true;render()}
+$('rGps').addEventListener('click',()=>openPick(true));
+$('rMap').addEventListener('click',()=>openPick(false));
+$('pGps2').addEventListener('click',()=>locate());
+$('pBack').addEventListener('click',()=>{if(location.hash==='#pick')history.back();else closePick()});
+function showOnMap(p){if(!pmap)return;const ll=[p.lat,p.lon];
+  if(p.src==='gps'){if(pmark){pmap.removeLayer(pmark);pmark=null}
+    if(!pme)pme=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[0,0]}),interactive:false}).addTo(pmap);else pme.setLatLng(ll);
+    if(!pacc)pacc=L.circle(ll,{radius:p.acc||0,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(pmap);else{pacc.setLatLng(ll);pacc.setRadius(p.acc||0)}
+    pmap.setView(ll,Math.max(pmap.getZoom(),15))}
+  else{if(pme){pmap.removeLayer(pme);pme=null}if(pacc){pmap.removeLayer(pacc);pacc=null}
+    if(!pmark){pmark=L.marker(ll,{draggable:true,icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[0,0]})}).addTo(pmap);
+      pmark.on('dragend',()=>{const q=pmark.getLatLng();setPick(q.lat,q.lng,null,'map')})}
+    else pmark.setLatLng(ll)}}
+function setPick(lat,lon,acc,src){const [e,n]=wgsToUtm(lat,lon),E=Math.round(e),N=Math.round(n);
+  pcur={lat,lon,acc,src,E,N,N6:String(N-3000000).padStart(6,'0'),ue:e,un:n};
+  $('pE').textContent=E;$('pN').textContent=pcur.N6;
+  $('pMore').textContent=`\u2066UTM 36N: ${E} / ${N} · ${lat.toFixed(5)}, ${lon.toFixed(5)}\u2069`+(acc!=null?` · \u2067דיוק ±${Math.round(acc)} מ'\u2069`:'');
+  $('pGm').href=gm({lat,lon});$('pres').hidden=false;setMsg($('pmsg'),'');
+  $('pName').placeholder=src==='gps'?'המיקום שלי':'נקודה מהמפה';
+  const can=unlocked()&&navs.length>0;$('pAdd').hidden=!can;
+  if(can){const keep=$('pNav').value;$('pNav').innerHTML=navs.map(n=>`<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('');if(keep&&navs.some(n=>n.id===keep))$('pNav').value=keep}
+  if(src==='map')$('pstat').textContent='אפשר לגרור את הסיכה לדיוק, או לגעת במקום אחר.';
+  showOnMap(pcur)}
+function stopWatch(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}clearTimeout(watchT)}
+function locate(){if(!navigator.geolocation){$('pstat').textContent='בטלפון הזה אין גישה למיקום.';return}
+  stopWatch();let best=null;$('pstat').textContent='מאתר מיקום…';
+  watchId=navigator.geolocation.watchPosition(p=>{const c=p.coords;if(!best||c.accuracy<=best.accuracy){best=c;setPick(c.latitude,c.longitude,c.accuracy,'gps')}
+      $('pstat').textContent=c.accuracy<=10?`נמצא. דיוק ±${Math.round(best.accuracy)} מ'.`:`משפר דיוק… כרגע ±${Math.round(best.accuracy)} מ'. כדאי לעמוד בשטח פתוח.`;
+      if(c.accuracy<=6)stopWatch()},
+    err=>{stopWatch();$('pstat').textContent=err.code===1?'לא ניתנה הרשאת מיקום. מאשרים מיקום לאתר בהגדרות הדפדפן ומנסים שוב.':'לא הצלחתי לקבל מיקום. נסו שוב בשטח פתוח.'},
+    {enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  watchT=setTimeout(()=>{stopWatch();if(best)$('pstat').textContent=`המיקום נקבע. דיוק ±${Math.round(best.accuracy)} מ'. לחיצה על 📍 מודדת שוב.`},20000)}
+$('pCopy').addEventListener('click',()=>{if(pcur)copy(`${pcur.E}/${pcur.N6}`,$('pCopy'),'העתק נ"צ')});
+$('pAddBtn').addEventListener('click',()=>{if(!pcur)return;const n=navs.find(x=>x.id===$('pNav').value);if(!n)return;
+  const name=$('pName').value.trim()||$('pName').placeholder;
+  n.pts.push({id:uid(),name,x:pcur.E,y:+pcur.N6,g:'utm',lat:pcur.lat,lon:pcur.lon,ue:pcur.ue,un:pcur.un});save();$('pName').value='';
+  setMsg($('pmsg'),`נוספה "${name}" לניווט "${n.name}".`,true)});
 $('delNav').addEventListener('click',()=>{const b=$('delNav');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='לחץ שוב כדי למחוק את הניווט וכל הנקודות שלו';return}
   navs=navs.filter(n=>n.id!==cur);save();b.dataset.sure='';b.textContent='מחק את הניווט';cur=null;render()});
